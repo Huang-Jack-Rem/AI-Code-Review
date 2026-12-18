@@ -36,6 +36,16 @@ jobs:
           cat test_output.txt
           echo "TEST_EXIT_CODE=$TEST_EXIT_CODE" >> $GITHUB_ENV
           exit 0
+      
+      - name: Check API Configuration
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -n "$OPENAI_API_KEY" ]; then
+            echo "API key exists: true"
+          else
+            echo "API key exists: false"
+          fi
 
       - name: AI Code Analysis
         env:
