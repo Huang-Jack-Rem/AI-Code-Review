@@ -6,10 +6,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 
-# 專案根目錄
 ROOT = Path(__file__).resolve().parent.parent
 
-# 載入 .env
 load_dotenv(ROOT / ".env")
 
 
@@ -25,7 +23,7 @@ def review_code():
         return
 
     if not base_url or not model:
-        print("錯誤：請確認 .env 的 API 網址及模型設定")
+        print("錯誤：請確認 API 網址及模型設定")
         return
 
     client = OpenAI(
@@ -33,11 +31,9 @@ def review_code():
         base_url=base_url
     )
 
-    # 讀取原始程式碼
     code_path = ROOT / "src" / "main.py"
     code = code_path.read_text(encoding="utf-8")
 
-    # 讀取測試結果
     test_path = ROOT / "test_output.txt"
 
     if test_path.exists():
@@ -68,23 +64,37 @@ def review_code():
 只提供分析與建議，不要直接修改原始程式碼檔案。
 """
 
-    response = client.chat.completions.create(
-        model=model,
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ]
-    )
+    try:
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ]
+        )
 
-    report = response.choices[0].message.content or ""
+        report = response.choices[0].message.content or ""
 
-    report_path = ROOT / "ai_report.md"
-    report_path.write_text(report, encoding="utf-8")
+        report_path = ROOT / "ai_report.md"
+        report_path.write_text(report, encoding="utf-8")
 
-    print("AI 程式碼分析完成！")
-    print(f"報告位置：{report_path}")
+        print("AI 程式碼分析完成！")
+        print(f"報告位置：{report_path}")
+
+    except Exception as e:
+        print("===== API ERROR DETAILS =====")
+        print("Error type:", type(e).__name__)
+        print("Error message:", str(e))
+
+        if hasattr(e, "status_code"):
+            print("Status code:", e.status_code)
+
+        if hasattr(e, "response"):
+            print("Response body:", e.response.text)
+
+        raise
 
 
 if __name__ == "__main__":
