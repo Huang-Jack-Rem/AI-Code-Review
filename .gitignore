@@ -1,0 +1,17 @@
+# API 金鑰與環境變數
+.env
+
+# Python 快取
+__pycache__/
+*.py[cod]
+
+# 測試暫存檔
+.pytest_cache/
+test_output.txt
+
+# AI 分析報告（本機產生）
+ai_report.md
+
+# 虛擬環境
+venv/
+.venv/
