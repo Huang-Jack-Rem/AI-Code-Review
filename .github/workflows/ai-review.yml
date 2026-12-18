@@ -36,7 +36,7 @@ jobs:
           cat test_output.txt
           echo "TEST_EXIT_CODE=$TEST_EXIT_CODE" >> $GITHUB_ENV
           exit 0
-      
+
       - name: Check API Configuration
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -50,8 +50,8 @@ jobs:
       - name: AI Code Analysis
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: https://api.ithu.tw/v1
-          OPENAI_MODEL: coder
+          OPENAI_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
+          OPENAI_MODEL: gemini-3.8-flash
         run: |
           python -m ai_agent.code_reviewer
           cat ai_report.md >> $GITHUB_STEP_SUMMARY
